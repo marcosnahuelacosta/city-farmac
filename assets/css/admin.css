@@ -1,0 +1,273 @@
+.admin-body {
+  background-color: #f0f2f5;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #26352d;
+}
+
+.admin-header {
+  background: #ffffff;
+  border-bottom: 1px solid #e4eae5;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+}
+
+.admin-header-brand a {
+  font-size: 20px;
+  font-weight: 800;
+  color: #39765a;
+  text-decoration: none;
+}
+
+.admin-header-brand span { color: #5b9473; }
+.admin-header-brand strong { color: #26352d; font-size: 14px; margin-left: 5px; }
+
+.admin-header-user {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 14px;
+}
+
+.admin-wrapper {
+  display: flex;
+  flex: 1;
+}
+
+.admin-sidebar {
+  width: 240px;
+  background: #ffffff;
+  border-right: 1px solid #e4eae5;
+  padding: 20px 0;
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-nav a {
+  padding: 12px 24px;
+  color: #26352d;
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+
+.admin-nav a:hover, 
+.admin-nav a.active {
+  background-color: #eaf7e9;
+  color: #39765a;
+  border-left: 4px solid #39765a;
+}
+
+.admin-nav-divider {
+  margin: 15px 0;
+  border: 0;
+  border-top: 1px solid #e4eae5;
+}
+
+.admin-content {
+  flex: 1;
+  padding: 30px;
+}
+
+.admin-content h1 {
+  margin-top: 0;
+  font-size: 28px;
+  color: #26352d;
+}
+
+/* Tarjetas (Cards) */
+.admin-card {
+  background: #ffffff;
+  border: 1px solid #e4eae5;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.admin-card h2, 
+.admin-card h3 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  color: #39765a;
+}
+
+/* Tablas del Admin */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.admin-table th, 
+.admin-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #e4eae5;
+  font-size: 14px;
+}
+
+.admin-table th {
+  background-color: #f8faf9;
+  font-weight: 700;
+  color: #758078;
+}
+
+.admin-table tr:hover {
+  background-color: #f7faf8;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-block;
+}
+
+.badge-success { background: #d4edda; color: #155724; }
+.badge-danger { background: #f8d7da; color: #721c24; }
+
+.button-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.admin-footer {
+  background: #ffffff;
+  border-top: 1px solid #e4eae5;
+  padding: 15px 30px;
+  text-align: center;
+  font-size: 13px;
+  color: #758078;
+}
+
+@media (max-width: 768px) {
+  .admin-wrapper { 
+    flex-direction: column; 
+  }
+  .admin-sidebar { 
+    width: 100%; 
+    border-right: none; 
+    border-bottom: 1px solid #e4eae5; 
+  }
+  .admin-table { 
+    display: block; 
+    overflow-x: auto; 
+  }
+}
+
+/* ==========================================
+   ESTILOS DE FORMULARIOS Y CAMPOS EN ADMIN
+   ========================================== */
+
+/* Estilos globales para inputs dentro del admin */
+.admin-content input[type="text"],
+.admin-content input[type="number"],
+.admin-content input[type="email"],
+.admin-content input[type="password"],
+.admin-content input[type="file"],
+.admin-content select,
+.admin-content textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border, #cbd5cd);
+  border-radius: 8px;
+  background-color: var(--white, #ffffff);
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text, #26352d);
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Foco en los campos */
+.admin-content input:focus,
+.admin-content select:focus,
+.admin-content textarea:focus {
+  outline: none;
+  border-color: var(--green-dark, #39765a);
+  box-shadow: 0 0 0 3px rgba(57, 118, 90, 0.15);
+}
+
+/* Etiquetas (Labels) */
+.admin-content .form-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text, #26352d);
+}
+
+/* Checkbox alineado con texto */
+.admin-content .checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-content .checkbox-label input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--green-dark, #39765a);
+  cursor: pointer;
+}
+
+/* Botones en tablas y formularios */
+.admin-content .button {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+
+.admin-content .button-primary {
+  background-color: var(--green-dark, #39765a);
+  color: #ffffff;
+}
+
+.admin-content .button-primary:hover {
+  background-color: #28583f;
+}
+
+.admin-content .button-outline {
+  border-color: var(--green, #5b9473);
+  color: var(--green-dark, #39765a);
+  background: #ffffff;
+}
+
+.admin-content .button-outline:hover {
+  background-color: var(--green-light, #eaf7e9);
+}
+
+.admin-content .button-sm {
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+}
