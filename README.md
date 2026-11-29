@@ -1,4 +1,4 @@
-# City Farmac - Instancia 1 (Template y Vistas)
+# City Farmac - Instancia 2 (Base de Datos y ABM del Catálogo)
 
 **Carrera:** Producción Web / Análisis de Sistemas  
 **Institución:** Escuela Da Vinci  
@@ -10,18 +10,16 @@
 
 ## 1. Descripción del Proyecto
 
-Esta primera instancia contempla el maquetado **100% completo, semántico, responsive y navegable** del sitio público y del panel de administración para **City Farmac**.
-
-El desarrollo está construido modularmente utilizando **PHP** para la inclusión y reutilización de layouts (encabezados, pies de página y menús laterales) sin duplicación de código HTML. Los datos e información mostrados en las distintas vistas corresponden a datos de ejemplo organizados en estructuras de arreglos de PHP.
+Esta segunda instancia evoluciona el maquetado de la Instancia 1 incorporando persistencia relacional en **MySQL/MariaDB**, acceso a datos mediante **PDO con sentencias preparadas** separado en clases **Model** por entidad, ABM completo del catálogo en el panel de administración, moderación de comentarios y renderizado dinámico del sitio público.
 
 ---
 
 ## 2. Configuración de Ruta Base y Entorno
 
-El proyecto centraliza el nombre del sitio y la detección de rutas relativas/absolutas dinámicas en un único archivo de configuración.
+El proyecto centraliza el nombre del sitio y la detección de rutas relativas/absolutas dinámicas en un único archivo de configuración:
 
-* **Archivo de configuración:** `config/config.php`
-* **Constante de ruta:** `BASE_URL`
+- **Archivo de configuración:** `config/config.php`
+- **Constante de ruta:** `BASE_URL`
 
 ```php
 <?php
