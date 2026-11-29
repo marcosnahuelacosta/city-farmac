@@ -1,132 +1,27 @@
 <?php
+require_once __DIR__ . '/models/ProductoModel.php';
+require_once __DIR__ . '/models/CategoriaModel.php';
+require_once __DIR__ . '/models/MarcaModel.php';
 
-$pageTitle = 'Catálogo de productos';
+$productoModel  = new ProductoModel();
+$categoriaModel = new CategoriaModel();
+$marcaModel     = new MarcaModel();
 
-$productos = [
-    [
-        'id' => 1,
-        'nombre' => 'Proteína Whey',
-        'marca' => 'ENA',
-        'categoria' => 'Suplementos',
-        'subcategoria' => 'Nutrición deportiva',
-        'precio' => 42500,
-        'ranking' => 5,
-        'destacado' => true,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/243161-1200-auto?v=638211442368130000&width=1200&height=auto&aspect=true'
-    ],
-    [
-        'id' => 2,
-        'nombre' => 'Agua micelar',
-        'marca' => 'Garnier',
-        'categoria' => 'Cuidado personal',
-        'subcategoria' => 'Limpieza facial',
-        'precio' => 12800,
-        'ranking' => 4,
-        'destacado' => true,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/287289-1200-auto?v=639038376102700000&width=1200&height=auto&aspect=true'
-    ],
-    [
-        'id' => 3,
-        'nombre' => 'Paleta de sombras',
-        'marca' => 'Maybelline',
-        'categoria' => 'Maquillaje',
-        'subcategoria' => 'Ojos',
-        'precio' => 28900,
-        'ranking' => 5,
-        'destacado' => false,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/183526-1200-auto?v=636861739116300000&width=1200&height=auto&aspect=true'
-    ],
-    [
-        'id' => 4,
-        'nombre' => 'EDP Cher Onyx',
-        'marca' => 'Cher',
-        'categoria' => 'Fragancias',
-        'subcategoria' => 'Perfumes',
-        'precio' => 56000,
-        'ranking' => 4,
-        'destacado' => true,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/298755-1200-auto?v=639231721794670000&width=1200&height=auto&aspect=true'
-    ],
-    [
-        'id' => 5,
-        'nombre' => 'Crema hidratante',
-        'marca' => 'Nivea',
-        'categoria' => 'Cuidado personal',
-        'subcategoria' => 'Cuidado facial',
-        'precio' => 15700,
-        'ranking' => 4,
-        'destacado' => false,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/253279-1200-auto?v=638465524078670000&width=1200&height=auto&aspect=true'
-    ],
-    [
-        'id' => 6,
-        'nombre' => 'Protector solar',
-        'marca' => 'Nivea',
-        'categoria' => 'Cuidado personal',
-        'subcategoria' => 'Protección solar',
-        'precio' => 22100,
-        'ranking' => 5,
-        'destacado' => true,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/250027-1200-auto?v=638373853079000000&width=1200&height=auto&aspect=true'
-    ],
-    [
-        'id' => 7,
-        'nombre' => 'Shampoo Elvive',
-        'marca' => 'Elvive',
-        'categoria' => 'Cuidado capilar',
-        'subcategoria' => 'Shampoo',
-        'precio' => 9900,
-        'ranking' => 3,
-        'destacado' => false,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/243949-1200-auto?v=638230335442030000&width=1200&height=auto&aspect=true'
-    ],
-    [
-        'id' => 8,
-        'nombre' => 'Apósitos adhesivos',
-        'marca' => 'Curitas',
-        'categoria' => 'Primeros auxilios',
-        'subcategoria' => 'Protección de heridas',
-        'precio' => 3500,
-        'ranking' => 4,
-        'destacado' => false,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/221415-1200-auto?v=637852852496770000&width=1200&height=auto&aspect=true'
-    ]
-];
+$categoriaId = isset($_GET['categoria']) && is_numeric($_GET['categoria']) ? (int)$_GET['categoria'] : null;
+$marcaId     = isset($_GET['marca']) && is_numeric($_GET['marca']) ? (int)$_GET['marca'] : null;
+$orden       = $_GET['orden'] ?? 'ranking';
 
-$categorias = [
-    'Cuidado personal' => [
-        'Cuidado facial',
-        'Limpieza facial',
-        'Protección solar'
-    ],
-    'Fragancias' => [
-        'Perfumes'
-    ],
-    'Maquillaje' => [
-        'Ojos'
-    ],
-    'Suplementos' => [
-        'Nutrición deportiva'
-    ],
-    'Cuidado capilar' => [
-        'Shampoo'
-    ],
-    'Primeros auxilios' => [
-        'Protección de heridas'
-    ]
-];
-
-$marcas = [];
-
-foreach ($productos as $producto) {
-    $marcas[] = $producto['marca'];
+$ordenesValidos = ['ranking', 'precio_asc', 'precio_desc', 'nombre_asc'];
+if (!in_array($orden, $ordenesValidos, true)) {
+    $orden = 'ranking';
 }
 
-$marcas = array_unique($marcas);
-sort($marcas);
+$categoriasMenu = $categoriaModel->obtenerMenuPublico();
+$marcasActivas  = $marcaModel->listarActivas();
+$productos      = $productoModel->listarPublico($categoriaId, $marcaId, $orden);
 
+$pageTitle = 'Catálogo de productos';
 require_once __DIR__ . '/includes/public/header.php';
-
 ?>
 
 <section class="catalog-header">
@@ -142,170 +37,166 @@ require_once __DIR__ . '/includes/public/header.php';
     <aside class="catalog-sidebar">
         <h2>Categorías</h2>
 
-        <button
-            type="button"
-            class="category-filter active"
-            data-category="todas">
+        <a href="<?= BASE_URL ?>/productos.php<?= $marcaId ? '?marca=' . $marcaId : '' ?>"
+           class="category-filter <?= $categoriaId === null ? 'active' : '' ?>"
+           style="display:block; text-decoration:none;">
             Todas las categorías
-        </button>
+        </a>
 
-        <?php foreach ($categorias as $categoria => $subcategorias): ?>
-
-            <details class="category-group">
+        <?php foreach ($categoriasMenu as $cat): ?>
+            <?php
+            $esPadreActivo = ($categoriaId === (int)$cat['id_categoria']);
+            $tieneHijaActiva = false;
+            foreach ($cat['subcategorias'] as $sub) {
+                if ($categoriaId === (int)$sub['id_categoria']) {
+                    $tieneHijaActiva = true;
+                    break;
+                }
+            }
+            ?>
+            <details class="category-group" <?= ($esPadreActivo || $tieneHijaActiva) ? 'open' : '' ?>>
                 <summary>
-                    <?= htmlspecialchars($categoria) ?>
+                    <?= htmlspecialchars($cat['nombre']) ?>
                 </summary>
 
-                <button
-                    type="button"
-                    class="category-filter"
-                    data-category="<?= htmlspecialchars($categoria) ?>">
+                <a href="<?= BASE_URL ?>/productos.php?categoria=<?= (int)$cat['id_categoria'] ?><?= $marcaId ? '&marca=' . $marcaId : '' ?>&orden=<?= urlencode($orden) ?>"
+                   class="category-filter <?= $esPadreActivo ? 'active' : '' ?>"
+                   style="display:block; text-decoration:none;">
                     Ver toda la categoría
-                </button>
+                </a>
 
-                <?php foreach ($subcategorias as $subcategoria): ?>
-
-                    <button
-                        type="button"
-                        class="subcategory-filter"
-                        data-subcategory="<?= htmlspecialchars($subcategoria) ?>">
-                        <?= htmlspecialchars($subcategoria) ?>
-                    </button>
-
+                <?php foreach ($cat['subcategorias'] as $sub): ?>
+                    <a href="<?= BASE_URL ?>/productos.php?categoria=<?= (int)$sub['id_categoria'] ?><?= $marcaId ? '&marca=' . $marcaId : '' ?>&orden=<?= urlencode($orden) ?>"
+                       class="subcategory-filter <?= ($categoriaId === (int)$sub['id_categoria']) ? 'active' : '' ?>"
+                       style="display:block; text-decoration:none;">
+                        <?= htmlspecialchars($sub['nombre']) ?>
+                    </a>
                 <?php endforeach; ?>
             </details>
-
         <?php endforeach; ?>
     </aside>
 
     <section class="catalog-content">
 
-        <div class="catalog-toolbar">
+        <form method="GET" action="<?= BASE_URL ?>/productos.php" class="catalog-toolbar">
+            <?php if ($categoriaId !== null): ?>
+                <input type="hidden" name="categoria" value="<?= $categoriaId ?>">
+            <?php endif; ?>
 
             <div class="catalog-filter">
                 <label for="filter-brand">Filtrar por marca</label>
 
-                <select id="filter-brand">
-                    <option value="todas">Todas las marcas</option>
+                <select id="filter-brand" name="marca" onchange="this.form.submit()">
+                    <option value="">Todas las marcas</option>
 
-                    <?php foreach ($marcas as $marca): ?>
-                        <option value="<?= htmlspecialchars($marca) ?>">
-                            <?= htmlspecialchars($marca) ?>
+                    <?php foreach ($marcasActivas as $marca): ?>
+                        <option value="<?= (int)$marca['id_marcas'] ?>" <?= ($marcaId === (int)$marca['id_marcas']) ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($marca['nombre']) ?>
                         </option>
                     <?php endforeach; ?>
-
                 </select>
             </div>
 
             <div class="catalog-filter">
                 <label for="sort-products">Ordenar por</label>
 
-                <select id="sort-products">
-                    <option value="destacados">Destacados</option>
-                    <option value="ranking">Ranking: mayor a menor</option>
-                    <option value="az">Nombre: A-Z</option>
-                    <option value="za">Nombre: Z-A</option>
+                <select id="sort-products" name="orden" onchange="this.form.submit()">
+                    <option value="ranking" <?= $orden === 'ranking' ? 'selected' : '' ?>>Destacados y mejor ranking</option>
+                    <option value="precio_asc" <?= $orden === 'precio_asc' ? 'selected' : '' ?>>Precio: menor a mayor</option>
+                    <option value="precio_desc" <?= $orden === 'precio_desc' ? 'selected' : '' ?>>Precio: mayor a menor</option>
+                    <option value="nombre_asc" <?= $orden === 'nombre_asc' ? 'selected' : '' ?>>Nombre: A-Z</option>
                 </select>
             </div>
 
-        </div>
+            <?php if ($categoriaId !== null || $marcaId !== null): ?>
+                <div class="catalog-filter" style="display:flex; align-items:flex-end;">
+                    <a href="<?= BASE_URL ?>/productos.php" class="button button-outline">Limpiar filtros</a>
+                </div>
+            <?php endif; ?>
+        </form>
 
         <p id="results-count" class="results-count" aria-live="polite">
-            Mostrando <?= count($productos) ?> productos
+            Mostrando <?= count($productos) ?> producto(s)
         </p>
 
-        <div class="products-grid catalog-grid" id="products-grid">
+        <?php if (empty($productos)): ?>
+            <div class="empty-state">
+                <span aria-hidden="true">🔎</span>
+                <h2>No hay productos para mostrar</h2>
+                <p>Probá con otra categoría o marca.</p>
 
-            <?php foreach ($productos as $producto): ?>
+                <a href="<?= BASE_URL ?>/productos.php" class="button button-primary">
+                    Limpiar filtros
+                </a>
+            </div>
+        <?php else: ?>
+            <div class="products-grid catalog-grid" id="products-grid">
 
-                <article
-                    class="product-card catalog-product"
-                    data-id="<?= $producto['id'] ?>"
-                    data-name="<?= htmlspecialchars($producto['nombre']) ?>"
-                    data-brand="<?= htmlspecialchars($producto['marca']) ?>"
-                    data-category="<?= htmlspecialchars($producto['categoria']) ?>"
-                    data-subcategory="<?= htmlspecialchars($producto['subcategoria']) ?>"
-                    data-ranking="<?= $producto['ranking'] ?>"
-                    data-featured="<?= $producto['destacado'] ? '1' : '0' ?>">
+                <?php foreach ($productos as $producto): ?>
+                    <?php
+                    $imgSrc = str_starts_with($producto['imagen'], 'http')
+                        ? $producto['imagen']
+                        : BASE_URL . '/' . ltrim($producto['imagen'], '/');
+                    $rankingPromedio = round((float)$producto['ranking_promedio'], 1);
+                    ?>
 
-                    <a
-                        class="product-image"
-                        href="<?= BASE_URL ?>/producto.php?id=<?= $producto['id'] ?>"
-                        aria-label="Ver <?= htmlspecialchars($producto['nombre']) ?>">
+                    <article class="product-card catalog-product">
 
-                        <img 
-                            src="<?= htmlspecialchars($producto['imagen']) ?>" 
-                            alt="<?= htmlspecialchars($producto['nombre']) ?>"
-                            loading="lazy">
+                        <a class="product-image"
+                           href="<?= BASE_URL ?>/producto.php?id=<?= (int)$producto['id_productos'] ?>"
+                           aria-label="Ver <?= htmlspecialchars($producto['nombre']) ?>">
 
-                    </a>
-
-                    <div class="product-info">
-
-                        <?php if ($producto['destacado']): ?>
-                            <span class="featured-label">Destacado</span>
-                        <?php endif; ?>
-
-                        <p class="product-brand">
-                            <?= htmlspecialchars($producto['marca']) ?>
-                        </p>
-
-                        <h3>
-                            <a href="<?= BASE_URL ?>/producto.php?id=<?= $producto['id'] ?>">
-                                <?= htmlspecialchars($producto['nombre']) ?>
-                            </a>
-                        </h3>
-
-                        <p class="product-category">
-                            <?= htmlspecialchars($producto['categoria']) ?>
-                        </p>
-
-                        <p
-                            class="product-rating"
-                            aria-label="Puntuación <?= $producto['ranking'] ?> de 5">
-                            <span aria-hidden="true">★</span>
-                            <?= $producto['ranking'] ?>/5
-                        </p>
-
-                        <p class="product-price">
-                            $<?= number_format(
-                                $producto['precio'],
-                                0,
-                                ',',
-                                '.'
-                            ) ?>
-                        </p>
-
-                        <a
-                            class="button button-outline"
-                            href="<?= BASE_URL ?>/producto.php?id=<?= $producto['id'] ?>">
-                            Ver detalle
+                            <img src="<?= htmlspecialchars($imgSrc) ?>" 
+                                 alt="<?= htmlspecialchars($producto['nombre']) ?>"
+                                 loading="lazy">
                         </a>
 
-                    </div>
-                </article>
+                        <div class="product-info">
 
-            <?php endforeach; ?>
+                            <?php if ((int)$producto['destacado'] === 1): ?>
+                                <span class="featured-label">Destacado</span>
+                            <?php endif; ?>
 
-        </div>
+                            <p class="product-brand">
+                                <?= htmlspecialchars($producto['marca_nombre']) ?>
+                            </p>
 
-        <div id="empty-state" class="empty-state" hidden>
-            <span aria-hidden="true">🔎</span>
-            <h2>No hay productos para mostrar</h2>
-            <p>Probá con otra categoría o marca.</p>
+                            <h3>
+                                <a href="<?= BASE_URL ?>/producto.php?id=<?= (int)$producto['id_productos'] ?>">
+                                    <?= htmlspecialchars($producto['nombre']) ?>
+                                </a>
+                            </h3>
 
-            <button
-                type="button"
-                id="reset-filters"
-                class="button button-primary">
-                Limpiar filtros
-            </button>
-        </div>
+                            <p class="product-category">
+                                <?= $producto['categoria_padre_nombre'] ? htmlspecialchars($producto['categoria_padre_nombre'] . ' · ') : '' ?>
+                                <?= htmlspecialchars($producto['categoria_nombre']) ?>
+                            </p>
+
+                            <p class="product-rating"
+                               aria-label="Puntuación <?= $rankingPromedio ?> de 5">
+                                <span aria-hidden="true">★</span>
+                                <?= $rankingPromedio > 0 ? $rankingPromedio . '/5' : 'Sin valoraciones' ?>
+                            </p>
+
+                            <p class="product-price">
+                                $<?= number_format((float)$producto['precio'], 0, ',', '.') ?>
+                            </p>
+
+                            <a class="button button-outline"
+                               href="<?= BASE_URL ?>/producto.php?id=<?= (int)$producto['id_productos'] ?>">
+                                Ver detalle
+                            </a>
+
+                        </div>
+                    </article>
+
+                <?php endforeach; ?>
+
+            </div>
+        <?php endif; ?>
 
     </section>
 
 </div>
-
-<script src="<?= BASE_URL ?>/assets/js/catalogo.js" defer></script>
 
 <?php require_once __DIR__ . '/includes/public/footer.php'; ?>

@@ -1,60 +1,14 @@
 <?php
+require_once __DIR__ . '/models/ProductoModel.php';
+require_once __DIR__ . '/models/CategoriaModel.php';
+
+$productoModel  = new ProductoModel();$categoriaModel = new CategoriaModel();
+
+$productos =$productoModel->obtenerDestacadosHome();
+$categoriasMenu =$categoriaModel->obtenerMenuPublico();
 
 $pageTitle = 'Inicio';
-
-$productos = [
-    [
-        'id' => 1,
-        'nombre' => 'Proteína Whey',
-        'marca' => 'ENA',
-        'precio' => 42500,
-        'ranking' => 5,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/243161-1200-auto?v=638211442368130000&width=1200&height=auto&aspect=true'
-    ],
-    [
-        'id' => 2,
-        'nombre' => 'Agua micelar',
-        'marca' => 'Dermaglós',
-        'precio' => 12800,
-        'ranking' => 4,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/287289-1200-auto?v=639038376102700000&width=1200&height=auto&aspect=true'
-    ],
-    [
-        'id' => 3,
-        'nombre' => 'Paleta de sombras',
-        'marca' => 'Maybelline',
-        'precio' => 28900,
-        'ranking' => 5,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/183526-1200-auto?v=636861739116300000&width=1200&height=auto&aspect=true'
-    ],
-    [
-        'id' => 4,
-        'nombre' => 'Perfume clásico',
-        'marca' => 'Importado',
-        'precio' => 56000,
-        'ranking' => 4,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/298755-1200-auto?v=639231721794670000&width=1200&height=auto&aspect=true'
-    ],
-    [
-        'id' => 5,
-        'nombre' => 'Crema hidratante',
-        'marca' => 'Nivea',
-        'precio' => 15700,
-        'ranking' => 4,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/253279-1200-auto?v=638465524078670000&width=1200&height=auto&aspect=true'
-    ],
-    [
-        'id' => 6,
-        'nombre' => 'Protector solar',
-        'marca' => 'Dermaglós',
-        'precio' => 22100,
-        'ranking' => 5,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/250027-1200-auto?v=638373853079000000&width=1200&height=auto&aspect=true'
-    ]
-];
-
 require_once __DIR__ . '/includes/public/header.php';
-
 ?>
 
 <section class="hero">
@@ -84,45 +38,17 @@ require_once __DIR__ . '/includes/public/header.php';
 <section class="categories-section">
     <div class="section-heading">
         <p class="eyebrow">Descubrí</p>
-        <h2>Categorías recomendadas</h2>
+        <h2>Categorías principales</h2>
     </div>
 
     <div class="categories-grid">
-        <a class="category-card"
-           href="<?= BASE_URL ?>/productos.php">
-            <span aria-hidden="true">💊</span>
-            <h3>Medicamentos</h3>
-        </a>
-
-        <a class="category-card"
-           href="<?= BASE_URL ?>/productos.php">
-            <span aria-hidden="true">🧴</span>
-            <h3>Fragancias</h3>
-        </a>
-
-        <a class="category-card"
-           href="<?= BASE_URL ?>/productos.php">
-            <span aria-hidden="true">🩹</span>
-            <h3>Primeros auxilios</h3>
-        </a>
-
-        <a class="category-card"
-           href="<?= BASE_URL ?>/productos.php">
-            <span aria-hidden="true">🧼</span>
-            <h3>Higiene personal</h3>
-        </a>
-
-        <a class="category-card"
-           href="<?= BASE_URL ?>/productos.php">
-            <span aria-hidden="true">💄</span>
-            <h3>Cosméticos</h3>
-        </a>
-
-        <a class="category-card"
-           href="<?= BASE_URL ?>/productos.php">
-            <span aria-hidden="true">💇</span>
-            <h3>Cuidado capilar</h3>
-        </a>
+        <?php foreach ($categoriasMenu as$cat): ?>
+            <a class="category-card"
+               href="<?= BASE_URL ?>/productos.php?categoria=<?= (int)$cat['id_categoria'] ?>">
+                <span aria-hidden="true">🧴</span>
+                <h3><?= htmlspecialchars($cat['nombre']) ?></h3>
+            </a>
+        <?php endforeach; ?>
     </div>
 </section>
 
@@ -135,14 +61,20 @@ require_once __DIR__ . '/includes/public/header.php';
 
     <div class="products-grid">
 
-        <?php foreach ($productos as $producto): ?>
+        <?php foreach ($productos as$producto): ?>
+            <?php
+            $imgSrc = str_starts_with($producto['imagen'], 'http')
+                ? $producto['imagen']
+                : BASE_URL . '/' . ltrim($producto['imagen'], '/');
+            $rankingPromedio = round((float)$producto['ranking_promedio'], 1);
+            ?>
 
             <article class="product-card">
 
                 <a class="product-image"
-                   href="<?= BASE_URL ?>/producto.php?id=<?= $producto['id'] ?>"
+                   href="<?= BASE_URL ?>/producto.php?id=<?= (int)$producto['id_productos'] ?>"
                    aria-label="Ver <?= htmlspecialchars($producto['nombre']) ?>">
-                    <img src="<?= htmlspecialchars($producto['imagen']) ?>" 
+                    <img src="<?= htmlspecialchars($imgSrc) ?>" 
                          alt="<?= htmlspecialchars($producto['nombre']) ?>"
                          loading="lazy">
                 </a>
@@ -150,32 +82,27 @@ require_once __DIR__ . '/includes/public/header.php';
                 <div class="product-info">
 
                     <p class="product-brand">
-                        <?= htmlspecialchars($producto['marca']) ?>
+                        <?= htmlspecialchars($producto['marca_nombre']) ?>
                     </p>
 
                     <h3>
-                        <a href="<?= BASE_URL ?>/producto.php?id=<?= $producto['id'] ?>">
+                        <a href="<?= BASE_URL ?>/producto.php?id=<?= (int)$producto['id_productos'] ?>">
                             <?= htmlspecialchars($producto['nombre']) ?>
                         </a>
                     </h3>
 
                     <p class="product-rating"
-                       aria-label="Puntuación: <?= $producto['ranking'] ?> de 5">
+                       aria-label="Puntuación: <?= $rankingPromedio ?> de 5">
                         <span aria-hidden="true">★</span>
-                        <?= $producto['ranking'] ?>/5
+                        <?= $rankingPromedio > 0 ?$rankingPromedio . '/5' : 'Sin valoraciones' ?>
                     </p>
 
                     <p class="product-price">
-                        $<?= number_format(
-                            $producto['precio'],
-                            0,
-                            ',',
-                            '.'
-                        ) ?>
+                        $<?= number_format((float)$producto['precio'], 0, ',', '.') ?>
                     </p>
 
                     <a class="button button-outline"
-                       href="<?= BASE_URL ?>/producto.php?id=<?= $producto['id'] ?>">
+                       href="<?= BASE_URL ?>/producto.php?id=<?= (int)$producto['id_productos'] ?>">
                         Ver detalle
                     </a>
 

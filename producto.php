@@ -1,318 +1,210 @@
 <?php
-
-$pageTitle = 'Detalle del producto';
-
-$productos = [
-    1 => [
-        'nombre' => 'Proteína Whey',
-        'marca' => 'ENA',
-        'modelo' => 'Whey Protein 1 kg',
-        'categoria' => 'Suplementos',
-        'precio' => 42500,
-        'ranking' => 5,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/243161-1200-auto?v=638211442368130000&width=1200&height=auto&aspect=true',
-        'descripcion' => 'Suplemento proteico en polvo para complementar la alimentación y la recuperación muscular.'
-    ],
-    2 => [
-        'nombre' => 'Agua micelar',
-        'marca' => 'Garnier',
-        'modelo' => 'Agua Micelar 200 ml',
-        'categoria' => 'Cuidado personal',
-        'precio' => 12800,
-        'ranking' => 4,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/287289-1200-auto?v=639038376102700000&width=1200&height=auto&aspect=true',
-        'descripcion' => 'Producto de limpieza facial para ayudar a retirar impurezas y restos de maquillaje.'
-    ],
-    3 => [
-        'nombre' => 'Paleta de sombras',
-        'marca' => 'Maybelline',
-        'modelo' => 'The Nudes',
-        'categoria' => 'Maquillaje',
-        'precio' => 28900,
-        'ranking' => 5,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/183526-1200-auto?v=636861739116300000&width=1200&height=auto&aspect=true',
-        'descripcion' => 'Paleta de sombras con tonos combinables para crear distintos estilos de maquillaje.'
-    ],
-    4 => [
-        'nombre' => 'EDP Cher Onyx',
-        'marca' => 'Cher',
-        'modelo' => 'Fragancia 100 ml',
-        'categoria' => 'Fragancias',
-        'precio' => 56000,
-        'ranking' => 4,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/298755-1200-auto?v=639231721794670000&width=1200&height=auto&aspect=true',
-        'descripcion' => 'Fragancia para uso diario, presentada en un frasco de diseño elegante.'
-    ],
-    5 => [
-        'nombre' => 'Crema hidratante',
-        'marca' => 'Nivea',
-        'modelo' => 'Crema facial',
-        'categoria' => 'Cuidado personal',
-        'precio' => 15700,
-        'ranking' => 4,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/253279-1200-auto?v=638465524078670000&width=1200&height=auto&aspect=true',
-        'descripcion' => 'Crema de uso cosmético diseñada para hidratar y suavizar la piel.'
-    ],
-    6 => [
-        'nombre' => 'Protector solar',
-        'marca' => 'Nivea',
-        'modelo' => 'Protector solar FPS 50',
-        'categoria' => 'Cuidado personal',
-        'precio' => 22100,
-        'ranking' => 5,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/250027-1200-auto?v=638373853079000000&width=1200&height=auto&aspect=true',
-        'descripcion' => 'Protector solar para ayudar a proteger la piel frente a la radiación ultravioleta. Seguí las indicaciones del envase.'
-    ],
-    7 => [
-        'nombre' => 'Shampoo nutritivo',
-        'marca' => 'Natura',
-        'modelo' => 'Shampoo 300 ml',
-        'categoria' => 'Cuidado capilar',
-        'precio' => 9900,
-        'ranking' => 3,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/247190-1200-auto?v=638356782103400000&width=1200&height=auto&aspect=true',
-        'descripcion' => 'Shampoo de cuidado capilar para la limpieza habitual del cabello.'
-    ],
-    8 => [
-        'nombre' => 'Apósitos adhesivos',
-        'marca' => 'Curitas',
-        'modelo' => 'Apósitos adhesivos',
-        'categoria' => 'Primeros auxilios',
-        'precio' => 3500,
-        'ranking' => 4,
-        'imagen' => 'https://farmacityar.vtexassets.com/arquivos/ids/212351-1200-auto?v=637604671408000000&width=1200&height=auto&aspect=true',
-        'descripcion' => 'Apósitos adhesivos para cubrir pequeñas heridas superficiales.'
-    ]
-];
+require_once __DIR__ . '/models/ProductoModel.php';
+require_once __DIR__ . '/models/ComentarioModel.php';
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
-if (!$id || !isset($productos[$id])) {
+$productoModel   = new ProductoModel();
+$comentarioModel = new ComentarioModel();
+
+$producto = $id ? $productoModel->obtenerDetallePublico($id) : null;
+
+if (!$producto) {
     http_response_code(404);
-    $pageTitle = 'Producto no encontrado';
+    require __DIR__ . '/404.php';
+    exit;
 }
 
-require_once __DIR__ . '/includes/public/header.php';
+$comentariosAprobados = $comentarioModel->listarAprobadosPorProducto((int)$producto['id_productos']);
+$rankingPromedio      = round((float)$producto['ranking_promedio'], 1);
+$totalReviews         = (int)$producto['total_reviews'];
 
+$imgSrc = str_starts_with($producto['imagen'], 'http')
+    ? $producto['imagen']
+    : BASE_URL . '/' . ltrim($producto['imagen'], '/');
+
+$pageTitle = $producto['nombre'];
+require_once __DIR__ . '/includes/public/header.php';
 ?>
 
-<?php if (!$id || !isset($productos[$id])): ?>
+<nav class="breadcrumbs" aria-label="Ruta de navegación">
+    <a href="<?= BASE_URL ?>/index.php">Inicio</a>
+    <span aria-hidden="true">/</span>
+    <a href="<?= BASE_URL ?>/productos.php">Productos</a>
+    <?php if (!empty($producto['categoria_padre_nombre'])): ?>
+        <span aria-hidden="true">/</span>
+        <a href="<?= BASE_URL ?>/productos.php?categoria=<?= (int)$producto['padre_id'] ?>">
+            <?= htmlspecialchars($producto['categoria_padre_nombre']) ?>
+        </a>
+    <?php endif; ?>
+    <span aria-hidden="true">/</span>
+    <a href="<?= BASE_URL ?>/productos.php?categoria=<?= (int)$producto['subcategoria_id'] ?>">
+        <?= htmlspecialchars($producto['categoria_nombre']) ?>
+    </a>
+    <span aria-hidden="true">/</span>
+    <span><?= htmlspecialchars($producto['nombre']) ?></span>
+</nav>
 
-    <section class="detail-not-found">
-        <span aria-hidden="true">🔎</span>
-        <h1>Producto no encontrado</h1>
-        <p>El producto que buscás no existe en nuestro catálogo.</p>
+<section class="product-detail">
+
+    <div class="detail-image">
+        <img src="<?= htmlspecialchars($imgSrc) ?>" 
+             alt="<?= htmlspecialchars($producto['nombre']) ?>">
+    </div>
+
+    <div class="detail-info">
+
+        <p class="eyebrow">
+            <?= $producto['categoria_padre_nombre'] ? htmlspecialchars($producto['categoria_padre_nombre'] . ' · ') : '' ?>
+            <?= htmlspecialchars($producto['categoria_nombre']) ?>
+        </p>
+
+        <h1><?= htmlspecialchars($producto['nombre']) ?></h1>
+
+        <p class="detail-brand">
+            Marca:
+            <strong><?= htmlspecialchars($producto['marca_nombre']) ?></strong>
+        </p>
+
+        <p>
+            Modelo:
+            <?= htmlspecialchars($producto['modelo']) ?>
+        </p>
+
+        <p class="detail-rating">
+            <span aria-hidden="true">★</span>
+            <?php if ($totalReviews > 0): ?>
+                <?= $rankingPromedio ?>/5
+                <span class="muted-text">· Basado en <?= $totalReviews ?> opinión(es) aprobada(s)</span>
+            <?php else: ?>
+                Sin valoraciones todavía
+            <?php endif; ?>
+        </p>
+
+        <p class="detail-price">
+            $<?= number_format((float)$producto['precio'], 0, ',', '.') ?>
+        </p>
+
+        <h2>Descripción</h2>
+
+        <p class="detail-description">
+            <?= nl2br(htmlspecialchars($producto['descripcion'])) ?>
+        </p>
 
         <a class="button button-primary"
            href="<?= BASE_URL ?>/productos.php">
-            Volver al catálogo
+            Seguir explorando
         </a>
-    </section>
 
-<?php else: ?>
+    </div>
 
-    <?php
-    $producto = $productos[$id];
+</section>
 
-    $comentarios = [
-        [
-            'nombre' => 'María',
-            'fecha' => '05/10/2026',
-            'ranking' => 5,
-            'texto' => 'Muy buen producto. La presentación es excelente.',
-            'aprobado' => true
-        ],
-        [
-            'nombre' => 'Lucas',
-            'fecha' => '02/10/2026',
-            'ranking' => 4,
-            'texto' => 'Buena experiencia de compra.',
-            'aprobado' => true
-        ],
-        [
-            'nombre' => 'Comentario pendiente',
-            'fecha' => '06/10/2026',
-            'ranking' => 1,
-            'texto' => 'Este comentario todavía no debe mostrarse.',
-            'aprobado' => false
-        ]
-    ];
+<section class="reviews-section">
 
-    $comentariosAprobados = [];
+    <div class="section-heading">
+        <p class="eyebrow">Experiencias de clientes</p>
+        <h2>Comentarios y valoraciones</h2>
+    </div>
 
-    foreach ($comentarios as $comentario) {
-        if ($comentario['aprobado']) {
-            $comentariosAprobados[] = $comentario;
-        }
-    }
+    <?php if (count($comentariosAprobados) > 0): ?>
 
-    ?>
+        <div class="reviews-list">
 
-    <nav class="breadcrumbs" aria-label="Ruta de navegación">
-        <a href="<?= BASE_URL ?>/index.php">Inicio</a>
-        <span aria-hidden="true">/</span>
-        <a href="<?= BASE_URL ?>/productos.php">Productos</a>
-        <span aria-hidden="true">/</span>
-        <span><?= htmlspecialchars($producto['nombre']) ?></span>
-    </nav>
+            <?php foreach ($comentariosAprobados as $comentario): ?>
+                <?php
+                // Mostrar parte local del email como identificador del autor
+                $autor = explode('@', $comentario['email'])[0];
+                ?>
 
-    <section class="product-detail">
+                <article class="review-card">
 
-        <div class="detail-image">
-            <?php if (filter_var($producto['imagen'], FILTER_VALIDATE_URL)): ?>
-                <img src="<?= htmlspecialchars($producto['imagen']) ?>" 
-                     alt="<?= htmlspecialchars($producto['nombre']) ?>">
-            <?php else: ?>
-                <span aria-hidden="true"><?= $producto['imagen'] ?></span>
-            <?php endif; ?>
-        </div>
+                    <div class="review-heading">
+                        <h3><?= htmlspecialchars($autor) ?></h3>
 
-        <div class="detail-info">
+                        <time datetime="<?= htmlspecialchars($comentario['fecha_creacion']) ?>">
+                            <?= date('d/m/Y', strtotime($comentario['fecha_creacion'])) ?>
+                        </time>
+                    </div>
 
-            <p class="eyebrow">
-                <?= htmlspecialchars($producto['categoria']) ?>
-            </p>
+                    <p class="review-rating"
+                       aria-label="Valoración <?= (int)$comentario['ranking'] ?> de 5">
+                        <span aria-hidden="true">★</span>
+                        <?= (int)$comentario['ranking'] ?>/5
+                    </p>
 
-            <h1><?= htmlspecialchars($producto['nombre']) ?></h1>
+                    <p><?= nl2br(htmlspecialchars($comentario['comentario'])) ?></p>
 
-            <p class="detail-brand">
-                Marca:
-                <strong><?= htmlspecialchars($producto['marca']) ?></strong>
-            </p>
+                </article>
 
-            <p>
-                Modelo:
-                <?= htmlspecialchars($producto['modelo']) ?>
-            </p>
-
-            <p class="detail-rating">
-                <span aria-hidden="true">★</span>
-                <?= $producto['ranking'] ?>/5
-                <span class="muted-text">· Valoración de ejemplo</span>
-            </p>
-
-            <p class="detail-price">
-                $<?= number_format($producto['precio'], 0, ',', '.') ?>
-            </p>
-
-            <h2>Descripción</h2>
-
-            <p class="detail-description">
-                <?= htmlspecialchars($producto['descripcion']) ?>
-            </p>
-
-            <a class="button button-primary"
-               href="<?= BASE_URL ?>/productos.php">
-                Seguir explorando
-            </a>
+            <?php endforeach; ?>
 
         </div>
 
-    </section>
+    <?php else: ?>
 
-    <section class="reviews-section">
+        <p>Todavía no hay comentarios aprobados para este producto.</p>
 
-        <div class="section-heading">
-            <p class="eyebrow">Experiencias de clientes</p>
-            <h2>Comentarios y valoraciones</h2>
+    <?php endif; ?>
+
+</section>
+
+<section class="review-form-section">
+
+    <div class="section-heading">
+        <p class="eyebrow">Tu opinión cuenta</p>
+        <h2>Dejá tu comentario</h2>
+        <p>Los comentarios se mostrarán una vez aprobados por moderación (funcionalidad de envío público en Instancia 3).</p>
+    </div>
+
+    <form id="review-form" class="site-form">
+
+        <div class="form-field">
+            <label for="review-email">Correo electrónico</label>
+            <input
+                type="email"
+                id="review-email"
+                name="email"
+                autocomplete="email"
+                placeholder="nombre@ejemplo.com"
+                required>
         </div>
 
-        <?php if (count($comentariosAprobados) > 0): ?>
-
-            <div class="reviews-list">
-
-                <?php foreach ($comentariosAprobados as $comentario): ?>
-
-                    <article class="review-card">
-
-                        <div class="review-heading">
-                            <h3><?= htmlspecialchars($comentario['nombre']) ?></h3>
-
-                            <time>
-                                <?= htmlspecialchars($comentario['fecha']) ?>
-                            </time>
-                        </div>
-
-                        <p class="review-rating"
-                           aria-label="Valoración <?= $comentario['ranking'] ?> de 5">
-                            <span aria-hidden="true">★</span>
-                            <?= $comentario['ranking'] ?>/5
-                        </p>
-
-                        <p><?= htmlspecialchars($comentario['texto']) ?></p>
-
-                    </article>
-
-                <?php endforeach; ?>
-
-            </div>
-
-        <?php else: ?>
-
-            <p>Todavía no hay comentarios aprobados para este producto.</p>
-
-        <?php endif; ?>
-
-    </section>
-
-    <section class="review-form-section">
-
-        <div class="section-heading">
-            <p class="eyebrow">Tu opinión cuenta</p>
-            <h2>Dejá tu comentario</h2>
-            <p>Los comentarios se mostrarán una vez aprobados.</p>
+        <div class="form-field">
+            <label for="review-rating">Tu valoración</label>
+            <select id="review-rating" name="ranking" required>
+                <option value="">Seleccioná una valoración</option>
+                <option value="1">1 - Muy malo</option>
+                <option value="2">2 - Malo</option>
+                <option value="3">3 - Regular</option>
+                <option value="4">4 - Muy bueno</option>
+                <option value="5">5 - Excelente</option>
+            </select>
         </div>
 
-        <form id="review-form" class="site-form">
+        <div class="form-field">
+            <label for="review-comment">Comentario</label>
+            <textarea
+                id="review-comment"
+                name="comentario"
+                rows="5"
+                minlength="5"
+                maxlength="1000"
+                placeholder="Contanos tu experiencia..."
+                required></textarea>
+        </div>
 
-            <div class="form-field">
-                <label for="review-email">Correo electrónico</label>
-                <input
-                    type="email"
-                    id="review-email"
-                    name="email"
-                    autocomplete="email"
-                    placeholder="nombre@ejemplo.com"
-                    required>
-            </div>
+        <button type="submit" class="button button-primary">
+            Enviar comentario
+        </button>
 
-            <div class="form-field">
-                <label for="review-rating">Tu valoración</label>
-                <select id="review-rating" name="ranking" required>
-                    <option value="">Seleccioná una valoración</option>
-                    <option value="1">1 - Muy malo</option>
-                    <option value="2">2 - Malo</option>
-                    <option value="3">3 - Regular</option>
-                    <option value="4">4 - Muy bueno</option>
-                    <option value="5">5 - Excelente</option>
-                </select>
-            </div>
+        <p id="review-message" class="form-message"
+           role="status" hidden></p>
 
-            <div class="form-field">
-                <label for="review-comment">Comentario</label>
-                <textarea
-                    id="review-comment"
-                    name="comentario"
-                    rows="5"
-                    minlength="5"
-                    maxlength="1000"
-                    placeholder="Contanos tu experiencia..."
-                    required></textarea>
-            </div>
+    </form>
 
-            <button type="submit" class="button button-primary">
-                Enviar comentario
-            </button>
+</section>
 
-            <p id="review-message" class="form-message"
-               role="status" hidden></p>
-
-        </form>
-
-    </section>
-
-    <script src="<?= BASE_URL ?>/assets/js/detalle.js" defer></script>
-
-<?php endif; ?>
+<script src="<?= BASE_URL ?>/assets/js/detalle.js" defer></script>
 
 <?php require_once __DIR__ . '/includes/public/footer.php'; ?>
